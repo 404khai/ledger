@@ -11,6 +11,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -61,7 +62,7 @@ public class Charge {
         // Required by JPA.
     }
 
-    private Charge(Long amountInKobo, String currency, String cardNumberFull,
+    private Charge(UUID id, Long amountInKobo, String currency, String cardNumberFull,
                    String description, String idempotencyKey) {
         if (amountInKobo == null || amountInKobo <= 0) {
             throw new IllegalArgumentException("amountInKobo must be greater than zero");
@@ -73,6 +74,7 @@ public class Charge {
             throw new IllegalArgumentException("cardNumberFull must not be blank");
         }
 
+        this.id = id;
         this.amountInKobo = amountInKobo;
         this.currency = currency;
         this.cardNumberFull = cardNumberFull;
@@ -86,7 +88,13 @@ public class Charge {
 
     public static Charge create(Long amountInKobo, String currency, String cardNumberFull,
                                 String description, String idempotencyKey) {
-        return new Charge(amountInKobo, currency, cardNumberFull, description, idempotencyKey);
+        return new Charge(null, amountInKobo, currency, cardNumberFull, description, idempotencyKey);
+    }
+
+    public static Charge create(UUID id, Long amountInKobo, String currency, String cardNumberFull,
+                                String description, String idempotencyKey) {
+        return new Charge(Objects.requireNonNull(id, "id must not be null"), amountInKobo,
+                currency, cardNumberFull, description, idempotencyKey);
     }
 
     public void markSucceeded() {
