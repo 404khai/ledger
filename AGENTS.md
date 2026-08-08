@@ -295,6 +295,35 @@ chore: add Flyway migration for webhook_deliveries index
 
 Branch naming: `feat/charge-api`, `fix/idempotency-race`, `test/webhook-delivery-it`
 
+### Pull request requirements
+
+Every pull request must have a descriptive conventional title and a complete body.
+The body must explain the change for a reviewer who has not watched the implementation:
+
+```markdown
+## Summary
+What changed and why it matters.
+
+## Implementation
+The important classes, endpoints, migrations, or design decisions changed.
+
+## Verification
+Exact commands run and their results, including test counts. Mention any checks
+that could not run and why.
+
+## Data and operational impact
+Schema changes, configuration changes, deployment concerns, or backward-compatibility notes.
+
+## Known limitations and follow-ups
+Anything intentionally deferred, including the next phase when relevant.
+```
+
+PR descriptions MUST name the source branch and target branch, link or reference the
+phase being implemented, call out API or database behavior changes, and state whether
+the working tree is clean. Do not use an empty body, a generic phrase such as "update
+code", or claim that a check passed when it was not run. When a check is blocked by
+the environment, record the exact blocker and the alternative verification performed.
+
 ---
 
 ## README must cover (write last)
