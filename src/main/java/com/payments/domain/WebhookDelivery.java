@@ -95,7 +95,7 @@ public class WebhookDelivery {
         lastResponseBody = responseBody;
     }
 
-    public void markFailed(int responseCode, String responseBody, Instant nextRetryAt) {
+    public void markFailed(Integer responseCode, String responseBody, Instant nextRetryAt) {
         ensureDispatchable();
         attemptCount++;
         status = WebhookDeliveryStatus.FAILED;

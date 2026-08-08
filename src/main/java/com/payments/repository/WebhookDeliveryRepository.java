@@ -11,4 +11,7 @@ public interface WebhookDeliveryRepository extends JpaRepository<WebhookDelivery
 
     List<WebhookDelivery> findByStatusAndNextRetryAtBefore(WebhookDeliveryStatus status,
                                                              Instant now);
+
+    List<WebhookDelivery> findByStatusAndNextRetryAtLessThanEqual(WebhookDeliveryStatus status,
+                                                                    Instant now);
 }

@@ -8,6 +8,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.payments.repository.ChargeRepository;
 import com.payments.repository.IdempotencyKeyRepository;
 import com.payments.repository.PaymentEventRepository;
+import com.payments.repository.WebhookDeliveryRepository;
+import com.payments.repository.WebhookEndpointRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -59,6 +61,12 @@ class IdempotencyIT {
     private PaymentEventRepository paymentEventRepository;
 
     @Autowired
+    private WebhookDeliveryRepository webhookDeliveryRepository;
+
+    @Autowired
+    private WebhookEndpointRepository webhookEndpointRepository;
+
+    @Autowired
     private ObjectMapper objectMapper;
 
     @LocalServerPort
@@ -66,8 +74,10 @@ class IdempotencyIT {
 
     @BeforeEach
     void cleanDatabase() {
+        webhookDeliveryRepository.deleteAllInBatch();
         paymentEventRepository.deleteAll();
         idempotencyKeyRepository.deleteAll();
+        webhookEndpointRepository.deleteAllInBatch();
         chargeRepository.deleteAll();
     }
 
