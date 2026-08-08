@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -39,6 +40,14 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest()
                 .body(errorResponse("invalid_request", message, param));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatch(
+            MethodArgumentTypeMismatchException exception) {
+        String message = "Invalid value for parameter: " + exception.getName();
+        return ResponseEntity.badRequest()
+                .body(errorResponse("invalid_request", message, exception.getName()));
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
