@@ -18,3 +18,5 @@ logging:
   level:
     com.payments: INFO
     org.flywaydb: DEBUG
+
+api.key: test_key
