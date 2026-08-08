@@ -10,6 +10,8 @@ import com.payments.dto.response.RefundResponse;
 import com.payments.repository.ChargeRepository;
 import com.payments.repository.PaymentEventRepository;
 import com.payments.repository.RefundRepository;
+import com.payments.repository.WebhookDeliveryRepository;
+import com.payments.repository.WebhookEndpointRepository;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,6 +49,12 @@ class RefundControllerIT {
     @Autowired
     private PaymentEventRepository paymentEventRepository;
 
+    @Autowired
+    private WebhookDeliveryRepository webhookDeliveryRepository;
+
+    @Autowired
+    private WebhookEndpointRepository webhookEndpointRepository;
+
     @DynamicPropertySource
     static void databaseProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
@@ -56,8 +64,10 @@ class RefundControllerIT {
 
     @BeforeEach
     void cleanDatabase() {
+        webhookDeliveryRepository.deleteAllInBatch();
         paymentEventRepository.deleteAllInBatch();
         refundRepository.deleteAllInBatch();
+        webhookEndpointRepository.deleteAllInBatch();
         chargeRepository.deleteAllInBatch();
     }
 

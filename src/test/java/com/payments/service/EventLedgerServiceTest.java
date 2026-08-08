@@ -3,14 +3,20 @@ package com.payments.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.payments.domain.PaymentEvent;
+import com.payments.domain.WebhookDelivery;
+import com.payments.domain.WebhookEndpoint;
 import com.payments.dto.response.PaymentEventResponse;
 import com.payments.repository.PaymentEventRepository;
+import com.payments.repository.WebhookDeliveryRepository;
+import com.payments.repository.WebhookEndpointRepository;
+import com.payments.webhook.WebhookDispatcher;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -27,11 +33,25 @@ class EventLedgerServiceTest {
     @Mock
     private PaymentEventRepository paymentEventRepository;
 
+    @Mock
+    private WebhookEndpointRepository webhookEndpointRepository;
+
+    @Mock
+    private WebhookDeliveryRepository webhookDeliveryRepository;
+
+    @Mock
+    private WebhookDispatcher webhookDispatcher;
+
     private EventLedgerService eventLedgerService;
 
     @BeforeEach
     void setUp() {
-        eventLedgerService = new EventLedgerService(paymentEventRepository, new ObjectMapper());
+        eventLedgerService = new EventLedgerService(
+                paymentEventRepository,
+                new ObjectMapper(),
+                webhookEndpointRepository,
+                webhookDeliveryRepository,
+                webhookDispatcher);
     }
 
     @Test
@@ -65,5 +85,22 @@ class EventLedgerServiceTest {
         assertEquals("charge.created", responses.get(0).eventType());
         assertEquals("charge.succeeded", responses.get(1).eventType());
         assertTrue(responses.stream().allMatch(response -> response.entityId().equals(entityId)));
+    }
+
+    @Test
+    void createsAndDispatchesDeliveryForTerminalWebhookEvent() {
+        UUID entityId = UUID.randomUUID();
+        WebhookEndpoint endpoint = mock(WebhookEndpoint.class);
+        when(endpoint.getId()).thenReturn(UUID.randomUUID());
+        when(endpoint.acceptsEvent("charge.succeeded")).thenReturn(true);
+        when(webhookEndpointRepository.findByActiveTrue()).thenReturn(List.of(endpoint));
+        when(webhookDeliveryRepository.save(any(WebhookDelivery.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        eventLedgerService.appendEvent("CHARGE", entityId, "charge.succeeded", Map.of("id", entityId));
+
+        verify(webhookDeliveryRepository).save(any(WebhookDelivery.class));
+        verify(webhookDispatcher).dispatch(any(WebhookDelivery.class),
+                org.mockito.Mockito.same(endpoint));
     }
 }
